@@ -54,7 +54,9 @@ def get_app_hwnd():
     return hwnds[0] if hwnds else None
 
 def apply_dark_title_bar(window):
-    """Apply immersive Windows DWM dark mode, hide title text and remove window icon seamlessly."""
+    """Apply immersive Windows DWM dark mode, hide title text and remove window icon seamlessly on Windows."""
+    if not sys.platform.startswith("win"):
+        return
     for _ in range(25):
         time.sleep(0.15)
         try:
