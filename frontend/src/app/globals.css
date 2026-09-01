@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --studio-bg: #07090e;
+    --studio-panel: #0d111a;
+    --studio-card: #0f1420;
+    --studio-viewport: #04060a;
+    --studio-border: #18202f;
+    --studio-border-subtle: #131926;
+    --studio-border-focus: #ef4444;
+    
+    --foreground: #f1f5f9;
+    --muted-foreground: #64748b;
+  }
+
+  body {
+    background-color: #07090e;
+    color: #f1f5f9;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.01em;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Monospace fonts for telemetry and payloads */
+  code, pre, kbd, samp {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  }
+}
+
+/* Custom Studio Precision Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: #07090e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Studio Precision Surface Inset & Borders */
+.studio-panel {
+  background-color: #0d111a;
+  border: 1px solid #18202f;
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+}
+
+.studio-viewport {
+  background-color: #04060a;
+  border: 1px solid #131926;
+}
+
+.studio-border-b {
+  border-bottom: 1px solid #18202f;
+}
+
+.studio-border-t {
+  border-top: 1px solid #18202f;
+}
+
+.studio-border-r {
+  border-right: 1px solid #18202f;
+}
+
+.studio-border-l {
+  border-left: 1px solid #18202f;
+}
+
+/* Frameless Window Drag Regions */
+.pywebview-drag-region {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+button, a, input, select, textarea, .no-drag {
+  -webkit-app-region: no-drag;
+}
