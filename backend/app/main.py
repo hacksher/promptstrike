@@ -59,6 +59,7 @@ async def health():
 # Mount Static Frontend (when bundled or exported)
 # Search in multiple potential locations (PyInstaller bundle, local frontend/out, etc.)
 possible_static_paths = [
+    Path(__file__).parent / "static",
     Path(__file__).parent.parent / "static",
     Path(__file__).parent.parent.parent / "frontend" / "out",
     Path(os.environ.get("_MEIPASS", "")) / "static" if "_MEIPASS" in os.environ else None,
