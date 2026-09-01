@@ -5,6 +5,7 @@ Bundles FastAPI backend and UI into a single self-contained desktop app.
 import os
 import sys
 import time
+import socket
 import threading
 import urllib.request
 import webview
@@ -18,23 +19,43 @@ else:
     ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
     sys.path.insert(0, os.path.join(ROOT_DIR, "backend"))
 
-PORT = 8765
-
-def start_server():
-    import uvicorn
-    from app.main import app
-    config = uvicorn.Config(app=app, host="127.0.0.1", port=PORT, log_level="warning")
-    server = uvicorn.Server(config)
-    server.run()
-
-def is_ready(url=f"http://127.0.0.1:{PORT}/api/health"):
+def is_ready(url):
     try:
-        with urllib.request.urlopen(url, timeout=1) as resp:
+        req = urllib.request.Request(url, headers={"User-Agent": "PromptStrikeLauncher"})
+        with urllib.request.urlopen(req, timeout=1) as resp:
             return resp.status == 200
     except Exception:
         return False
 
+def find_available_port(start_port=8765):
+    for port in range(start_port, start_port + 20):
+        # 1. Check if PromptStrike backend is already running on this port
+        if is_ready(f"http://127.0.0.1:{port}/api/health"):
+            return port, True
+        # 2. Check if port is free to bind
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.bind(("127.0.0.1", port))
+                return port, False
+        except OSError:
+            continue
+    return start_port, False
+
+def start_server(port):
+    try:
+        import uvicorn
+        from app.main import app
+        config = uvicorn.Config(app=app, host="127.0.0.1", port=port, log_level="warning")
+        server = uvicorn.Server(config)
+        server.run()
+    except Exception as e:
+        print(f"[FATAL BACKEND ERROR]: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
+
 def get_app_hwnd():
+    if not sys.platform.startswith("win"):
+        return None
     import ctypes
     pid = os.getpid()
     hwnds = []
@@ -102,20 +123,23 @@ def apply_dark_title_bar(window):
             pass
 
 def main():
-    # 1. Start backend in background thread
-    server_thread = threading.Thread(target=start_server, daemon=True)
-    server_thread.start()
+    # 1. Detect or bind port
+    port, already_running = find_available_port(8765)
+    
+    if not already_running:
+        server_thread = threading.Thread(target=start_server, args=(port,), daemon=True)
+        server_thread.start()
 
-    # 2. Wait for backend to be online
-    for _ in range(20):
-        if is_ready():
-            break
-        time.sleep(0.3)
+        # 2. Wait up to 10 seconds for backend to be online
+        for _ in range(40):
+            if is_ready(f"http://127.0.0.1:{port}/api/health"):
+                break
+            time.sleep(0.25)
 
     # 3. Create native desktop window
     window = webview.create_window(
-        title="",
-        url=f"http://127.0.0.1:{PORT}",
+        title="PromptStrike",
+        url=f"http://127.0.0.1:{port}",
         width=1280,
         height=820,
         min_size=(960, 600),
